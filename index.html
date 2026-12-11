@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#080d0a">
+<meta name="description" content="Royal Premium Furniture — Luxury, Comfort, Elegance">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icons/icon-192.png">
+<title>Royal Premium Furniture</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0b100d;color:#fff;font-family:Arial,sans-serif}
+header{position:sticky;top:0;z-index:5;background:#080d0a;border-bottom:1px solid #31543a;padding:14px;display:flex;justify-content:space-between;align-items:center}
+.brand{text-align:center}.brand b{display:block;color:#d4af37;font-size:19px}.brand small{color:#39e75f;letter-spacing:4px}
+button{border:0;border-radius:7px;background:#39e75f;color:#071009;padding:11px;font-weight:bold;cursor:pointer}
+.hero{text-align:center;padding:38px 16px;background:linear-gradient(130deg,#173321,#080d0a)}
+.hero .crown{font-size:34px;color:#d4af37}.hero h1{color:#d4af37;margin:8px}.hero h3{color:#39e75f;letter-spacing:4px}
+input,textarea,select{width:100%;padding:12px;margin:8px 0;background:#1a241c;border:1px solid #38523d;color:white;border-radius:7px}
+section{padding:18px}h2{color:#39e75f;margin:0 0 14px}
+.categories{display:flex;gap:8px;overflow:auto;padding-bottom:12px}.categories button{white-space:nowrap}
+.products{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.card,.panel{background:#19221b;border:1px solid #304735;border-radius:10px;overflow:hidden}
+.card img{width:100%;height:135px;object-fit:cover}.info{padding:10px}.price{color:#39e75f;font-weight:bold;margin:9px 0}
+.card button{width:100%;margin-top:6px}.panel{padding:15px;margin-bottom:14px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:12px 0}
+.hidden{display:none!important}.small{font-size:12px;color:#aaa}footer{text-align:center;padding:24px;color:#aaa}
+@media(min-width:700px){.products{grid-template-columns:repeat(4,1fr)}}
+</style>
+</head>
+<body>
+<header>
+ <div class="brand"><b>♛ ROYAL PREMIUM</b><small>F U R N I T U R E</small></div>
+ <div><button onclick="show('cart')">🛒 <span id="count">0</span></button> <button onclick="show('login')">Login</button></div>
+</header>
+<div id="home">
+ <div class="hero"><div class="crown">♛</div><h1>ROYAL PREMIUM</h1><h3>F U R N I T U R E</h3><p>Luxury • Comfort • Elegance</p><input id="search" placeholder="Search furniture..." oninput="render()"></div>
+ <section><h2>Shop by Category</h2><div class="categories" id="categories"></div></section>
+ <section><h2>Our Premium Collection</h2><div class="products" id="products"></div></section>
+</div>
+<div id="login" class="hidden"><section><h2>Customer Login</h2><div class="panel"><input id="username" placeholder="Your name"><input id="phone" placeholder="10-digit mobile number"><button onclick="login()">Continue</button><p class="small">Demo login only; no password or OTP verification.</p></div><button onclick="show('home')">Back</button></section></div>
+<div id="details" class="hidden"><section><div class="panel" id="detailContent"></div><button onclick="show('home')">Back to shop</button></section></div>
+<div id="cart" class="hidden"><section><h2>My Shopping Cart</h2><div class="panel" id="cartItems"></div><button onclick="show('address')">Proceed to checkout</button> <button onclick="show('home')">Continue shopping</button></section></div>
+<div id="address" class="hidden"><section><h2>Delivery Details</h2><div class="panel"><input id="customerName" placeholder="Full name"><input id="customerPhone" placeholder="Mobile number"><textarea id="customerAddress" placeholder="House, street, town, district, PIN code"></textarea><select id="payment"><option>Cash on Delivery</option><option>UPI on Delivery</option></select><button onclick="orderWhatsApp()">Place WhatsApp Order</button></div></section></div>
+<div id="admin" class="hidden"><section><h2>Admin Dashboard</h2><div class="panel"><input id="pname" placeholder="Product name"><input id="pprice" type="number" placeholder="Price"><input id="pimage" placeholder="Image URL (https://...)"><select id="pcategory"><option>Sofa</option><option>Bed</option><option>Chair</option><option>Table</option><option>Storage</option><option>Other</option></select><textarea id="pdesc" placeholder="Description"></textarea><button onclick="addProduct()">Add product</button></div><div id="adminProducts"></div><button onclick="show('home')">Back to shop</button></section></div>
+<footer><b style="color:#d4af37">♛ ROYAL PREMIUM FURNITURE</b><br>Luxury • Comfort • Elegance</footer>
+<script>
+const defaults=[
+{name:"Royal Sofa",price:18999,category:"Sofa",image:"https://images.unsplash.com/photo-1555041469-a586c61ea9bc?w=600",desc:"Comfortable premium sofa for your living room."},
+{name:"Premium Chair",price:5999,category:"Chair",image:"https://images.unsplash.com/photo-1503602642458-232111445657?w=600",desc:"Elegant chair with a modern design."},
+{name:"Wooden Table",price:8999,category:"Table",image:"https://images.unsplash.com/photo-1499933374294-4584851497cc?w=600",desc:"A beautiful wooden table."},
+{name:"Luxury Bed",price:24999,category:"Bed",image:"https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?w=600",desc:"Premium bedroom furniture."},
+{name:"Bookshelf",price:7499,category:"Storage",image:"https://images.unsplash.com/photo-1594620302200-9a762244a156?w=600",desc:"Modern storage bookshelf."},
+{name:"Dining Table",price:15999,category:"Table",image:"https://images.unsplash.com/photo-1617806118233-18e1de247200?w=600",desc:"Dining table for family meals."}
+];
+let products=JSON.parse(localStorage.getItem("rp_products")||"null")||defaults;
+let cart=JSON.parse(localStorage.getItem("rp_cart")||"[]"),category="All";
+function save(){localStorage.setItem("rp_products",JSON.stringify(products));localStorage.setItem("rp_cart",JSON.stringify(cart))}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function safeURL(s){return /^https?:\/\//i.test(s)?esc(s):""}
+function show(id){document.querySelectorAll("#home,#login,#details,#cart,#address,#admin").forEach(x=>x.classList.add("hidden"));document.getElementById(id).classList.remove("hidden");if(id==="cart")renderCart();if(id==="admin")renderAdmin();scrollTo(0,0)}
+function render(){
+let cats=["All",...new Set(products.map(p=>p.category))];
+document.getElementById("categories").innerHTML=cats.map(c=>`<button onclick="setCategory('${esc(c)}')">${esc(c)}</button>`).join("");
+let q=document.getElementById("search").value.toLowerCase();
+let list=products.map((p,i)=>({...p,index:i})).filter(p=>(category==="All"||p.category===category)&&p.name.toLowerCase().includes(q));
+document.getElementById("products").innerHTML=list.map(p=>`<div class="card"><img src="${safeURL(p.image)}" alt="${esc(p.name)}"><div class="info"><b>${esc(p.name)}</b><div class="price">₹${Number(p.price).toLocaleString("en-IN")}</div><button onclick="details(${p.index})">View details</button><button onclick="add(${p.index})">Add to cart +</button></div></div>`).join("")||"No products found";
+}
+function setCategory(c){category=c;render()}
+function details(i){let p=products[i];document.getElementById("detailContent").innerHTML=`<img src="${safeURL(p.image)}" style="width:100%;height:220px;object-fit:cover"><h2>${esc(p.name)}</h2><h3 style="color:#d4af37">₹${Number(p.price).toLocaleString("en-IN")}</h3><p>${esc(p.desc)}</p><br><button onclick="add(${i});show('cart')">Add to cart</button>`;show("details")}
+function add(i){let p=products[i],x=cart.find(x=>x.name===p.name);if(x)x.qty++;else cart.push({...p,qty:1});save();updateCount();alert("Added to cart")}
+function updateCount(){document.getElementById("count").textContent=cart.reduce((s,p)=>s+p.qty,0)}
+function renderCart(){let total=0;document.getElementById("cartItems").innerHTML=cart.map((p,i)=>{total+=p.price*p.qty;return `<div class="row"><span>${esc(p.name)}<br>₹${Number(p.price).toLocaleString("en-IN")}</span><span><button onclick="quantity(${i},-1)">−</button> ${p.qty} <button onclick="quantity(${i},1)">+</button></span></div>`}).join("")||"Your cart is empty.";document.getElementById("cartItems").innerHTML+=`<hr><br><b>Total: ₹${total.toLocaleString("en-IN")}</b>`}
+function quantity(i,n){cart[i].qty+=n;if(cart[i].qty<=0)cart.splice(i,1);save();renderCart();updateCount()}
+function login(){let n=document.getElementById("username").value.trim(),p=document.getElementById("phone").value.trim();if(!n||!/^\d{10}$/.test(p))return alert("Enter your name and valid 10-digit phone number.");localStorage.setItem("rp_user",JSON.stringify({name:n,phone:p}));alert("Welcome "+n);show("home")}
+function addProduct(){let name=document.getElementById("pname").value.trim(),price=Number(document.getElementById("pprice").value),image=document.getElementById("pimage").value.trim(),desc=document.getElementById("pdesc").value.trim(),cat=document.getElementById("pcategory").value;if(!name||price<=0||!/^https?:\/\//i.test(image))return alert("Enter a name, valid price and HTTPS image URL.");products.push({name,price,image,category:cat,desc});save();render();renderAdmin();alert("Product added")}
+function renderAdmin(){document.getElementById("adminProducts").innerHTML=products.map((p,i)=>`<div class="row"><span>${esc(p.name)} — ₹${p.price}</span><button onclick="deleteProduct(${i})">Delete</button></div>`).join("")}
+function deleteProduct(i){if(confirm("Delete this product?")){products.splice(i,1);save();render();renderAdmin()}}
+function orderWhatsApp(){if(!cart.length)return alert("Your cart is empty.");let n=document.getElementById("customerName").value.trim(),p=document.getElementById("customerPhone").value.trim(),a=document.getElementById("customerAddress").value.trim();if(!n||!/^\d{10}$/.test(p)||!a)return alert("Enter your name, valid phone and delivery address.");let total=cart.reduce((s,x)=>s+x.price*x.qty,0),msg=`ROYAL PREMIUM FURNITURE ORDER\nCustomer: ${n}\nPhone: ${p}\nAddress: ${a}\nPayment: ${document.getElementById("payment").value}\n\n`;cart.forEach(x=>msg+=`${x.name} x ${x.qty} = Rs.${x.price*x.qty}\n`);msg+=`\nTOTAL: Rs.${total}\n\nPlease confirm availability and delivery.`;let shopNumber="91XXXXXXXXXX";if(!/^\d{10,15}$/.test(shopNumber))return alert("Set your shop WhatsApp number in the code first.");window.open("https://wa.me/"+shopNumber+"?text="+encodeURIComponent(msg),"_blank")}
+render();updateCount();
+if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(console.error))}
+</script>
+</body></html>
